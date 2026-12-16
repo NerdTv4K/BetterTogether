@@ -5,7 +5,7 @@ namespace Razem
 {
     // Wspólne wyjścia: gdy ktoś wychodzi z domu do sklepu, parku itp., domownicy idą z nim po TEJ SAMEJ trasie
     // (gra liczy ją raz; trasy mają licznik użytkowników). Tak samo wracają. Rodzic odprowadza dziecko do szkoły.
-    internal static class Rodziny
+    internal static partial class Rodziny
     {
         enum Rodzaj { Wyjscie, Powrot, DoSzkoly, PoDziecko, Turysci }
 
@@ -16,6 +16,7 @@ namespace Razem
             internal uint od;
             internal Rodzaj rodzaj;
             internal readonly List<uint> osoby = new List<uint>(4);
+            internal int kiedy;                   // bity: w których z 16 klatek ktoś z grupy robi krok (Szyk.cs)
             internal int czekania, zeSzkoly;       // zeSzkoly: ile dzieci odebranych ze szkoły wraca z tą grupą
 #if TEST
             internal Vector3 bylTu; internal uint odTu;
@@ -267,11 +268,11 @@ namespace Razem
                 else Gra.TrasaPieszo(id, ref p);
                 Odejdz(g, i);
             }
-            if (!prowadzi && g.rodzaj != Rodzaj.PoDziecko) Razem(g);
+            if (!prowadzi && g.rodzaj != Rodzaj.PoDziecko) { Razem(g); ZapiszKroki(g); } else g.kiedy = 0;
             return g.osoby.Count > 0;
         }
 
-        const float Blisko = 5f, ZaDaleko = 70f;
+        const float Blisko = 4f, ZaDaleko = 70f;
         const int MaksCzekan = 400;
 
         // Każdy idzie własnym tempem, więc grupa by się rozeszła. Kto jest z przodu, przystaje na chwilę flagą, której gra używa
@@ -302,8 +303,10 @@ namespace Razem
         }
 
         // Pieszy na chodniku; nieparzysty indeks trasy to przejście między odcinkami (np. pasy), tam nikt nie staje.
-        static bool Idzie(uint o, ref CitizenInstance p) =>
-            Gra.CM.m_citizens.m_buffer[o].m_vehicle == 0 && p.m_path != 0 && (p.m_pathPositionIndex & 1) == 0
+        static bool Idzie(uint o, ref CitizenInstance p) => (p.m_pathPositionIndex & 1) == 0 && Chodzi(o, ref p);
+
+        static bool Chodzi(uint o, ref CitizenInstance p) =>
+            Gra.CM.m_citizens.m_buffer[o].m_vehicle == 0 && p.m_path != 0
             && (p.m_flags & (CitizenInstance.Flags.Character | CitizenInstance.Flags.OnPath)) == (CitizenInstance.Flags.Character | CitizenInstance.Flags.OnPath)
             && (p.m_flags & (CitizenInstance.Flags.WaitingTransport | CitizenInstance.Flags.WaitingTaxi | CitizenInstance.Flags.EnteringVehicle | CitizenInstance.Flags.TryingSpawnVehicle
                            | CitizenInstance.Flags.WaitingPath | CitizenInstance.Flags.RidingBicycle | CitizenInstance.Flags.AtTarget | CitizenInstance.Flags.Panicking | CitizenInstance.Flags.Blown)) == 0;

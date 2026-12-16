@@ -11,7 +11,7 @@ namespace Razem
         private static string Zapisana { get { try { return File.Exists(Plik) ? File.ReadAllText(Plik).Trim() : null; } catch { return null; } } }
 
         // Lista zmian bieżącej wersji – podmieniać przy każdym wydaniu.
-        private static string Zmiany => Mod.T("• Pierwsza wersja.", "• First version.");
+        private static string Zmiany => Mod.T("• Grupy naprawdę idą teraz blisko siebie. Wcześniej każdy szedł własnym tempem, więc rodziny i turyści często szli 3–5 m od siebie. Teraz wszyscy trzymają jedno tempo i idą parami, około 1 m od siebie.", "• Groups now really walk close together. Before, each person walked at their own pace, so families and tourists were often 3–5 m apart. Now everyone keeps the same pace and walks in pairs, about 1 m apart.");
 
         internal static void PokazWMenu()
         {

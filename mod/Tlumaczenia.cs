@@ -36,7 +36,14 @@ namespace Razem
             D(d, "New", "Neu", "Nuevo", "Nouveau", "신규", "Novo", "Новый", "新");
             D(d, "Remind me later", "Später erinnern", "Recordármelo más tarde", "Me le rappeler plus tard", "나중에 알림", "Lembrar depois", "Напомнить позже", "稍后提醒");
             D(d, "Don't show again", "Nicht mehr anzeigen", "No volver a mostrar", "Ne plus afficher", "다시 보지 않기", "Não mostrar novamente", "Больше не показывать", "不再显示");
-            D(d, "• First version.", "• Erste Version.", "• Primera versión.", "• Première version.", "• 첫 번째 버전.", "• Primeira versão.", "• Первая версия.", "• 第一个版本。");
+            D(d, "• Groups now really walk close together. Before, each person walked at their own pace, so families and tourists were often 3–5 m apart. Now everyone keeps the same pace and walks in pairs, about 1 m apart.",
+                "• Gruppen gehen jetzt wirklich nah beieinander. Vorher ging jeder in seinem eigenen Tempo, deshalb waren Familien und Touristen oft 3–5 m voneinander entfernt. Jetzt halten alle dasselbe Tempo und gehen paarweise, etwa 1 m voneinander entfernt.",
+                "• Los grupos ahora caminan realmente juntos. Antes cada persona iba a su propio ritmo, así que las familias y los turistas solían ir a 3–5 m unos de otros. Ahora todos llevan el mismo ritmo y caminan en parejas, a 1 m aproximadamente.",
+                "• Les groupes marchent maintenant vraiment ensemble. Avant, chacun marchait à son rythme, si bien que les familles et les touristes étaient souvent à 3–5 m les uns des autres. Maintenant, tous gardent la même allure et marchent par deux, à environ 1 m.",
+                "• 이제 그룹이 정말로 가까이 붙어서 걷습니다. 이전에는 각자 자기 속도로 걸어서 가족과 관광객이 3~5 m씩 떨어지는 일이 많았습니다. 이제는 모두 같은 속도로 둘씩 짝을 지어 약 1 m 간격으로 걷습니다.",
+                "• Os grupos agora caminham realmente juntos. Antes, cada pessoa andava no seu próprio ritmo, então famílias e turistas ficavam muitas vezes a 3–5 m uns dos outros. Agora todos mantêm o mesmo ritmo e andam em pares, a cerca de 1 m.",
+                "• Группы теперь действительно идут рядом. Раньше каждый шёл в своём темпе, поэтому семьи и туристы часто были в 3–5 м друг от друга. Теперь все держат один темп и идут парами, примерно в 1 м друг от друга.",
+                "• 现在同组的人真正走在一起了。以前每个人都按自己的速度走，所以家人和游客之间常常相距 3–5 米。现在大家保持相同的速度，两人一排，相距约 1 米。");
             D(d, "Families go out together, parents take their kids to school and co-workers share a car.",
                 "Familien gehen zusammen aus, Eltern bringen ihre Kinder zur Schule und Kollegen teilen sich ein Auto.",
                 "Las familias salen juntas, los padres llevan a sus hijos al colegio y los compañeros de trabajo comparten coche.",

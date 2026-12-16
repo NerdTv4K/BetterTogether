@@ -42,7 +42,7 @@ namespace Razem
             {
                 uint klatka = Gra.SM.m_currentFrameIndex;
                 Przejazdy.Krok(klatka); Etap(0);
-                Rodziny.Krok(klatka); Etap(1);
+                Rodziny.Krok(klatka); Rodziny.Szyk(klatka); Etap(1);
                 Postacie(klatka); Etap(2);
             }
             catch (Exception e) { zepsuty = true; Debug.LogError("[Razem] błąd, mod wyłączony do końca gry: " + e); }
@@ -53,6 +53,7 @@ namespace Razem
 
         // Ile czasu bierze która część (tylko wersja testowa): kursy, grupy, przegląd, w tym wyjścia, zakupy i szukanie pasażerów.
         internal static readonly long[] Czesci = new long[6], Szczyt = new long[6];
+        internal static void Zeruj() { czas = klatek = najdluzej = 0; Array.Clear(Czesci, 0, 6); Array.Clear(Szczyt, 0, 6); }
         static long start;
         [Conditional("TEST")] static void Etap(int n) { long t = zegar.ElapsedTicks, d = t - (n == 0 ? 0 : start); start = t; Czesci[n] += d; if (d > Szczyt[n]) Szczyt[n] = d; }
         static long wejscie;

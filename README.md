@@ -9,6 +9,7 @@ Source code of **[Better Together](https://steamcommunity.com/sharedfiles/filede
 In the game everyone walks and drives alone, even small children. This mod makes people do things together.
 
 - **Families** (`Rodziny.cs`) – household members join someone going to a shop or a park, walk side by side, share the car and come back together. A parent walks the child to school.
+- **Walking in a group** (`Szyk.cs`) – near the camera the group keeps one pace and walks in pairs, about 1 m apart.
 - **Shared rides** (`Przejazdy.cs`) – a driver stops for co-workers who live along the route (at most 3 passengers and 2 stops) and takes them back after work. Parents can drop a child off near the school on the way.
 - **Kids, shopping and tourists** (`Dodatki.cs`) – an adult picks the child up from school, small kids don't wander alone, people coming back from work stop at a shop near home, tourists form groups of 2 to 4.
 - **Scan** (`Przeglad.cs`) – looks at 1/16 of all people per simulation frame, so the cost stays small.
