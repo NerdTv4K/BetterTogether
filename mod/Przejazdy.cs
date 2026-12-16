@@ -66,7 +66,7 @@ namespace Razem
             if (!ZbierzTrase(ref Gra.VM.m_vehicles.m_buffer[auto])) return;
             var k = new Kurs { kierowca = kierowca, auto = auto, cel = cel, od = Gra.SM.m_currentFrameIndex };
             int postoje = 0;
-            if (Ustawienia.SzkolaWl) SzukajDzieci(k, ref c, doPracy, ref postoje);
+            if (Ustawienia.SzkolaWl && (!doPracy || PoraDoSzkoly())) SzukajDzieci(k, ref c, doPracy, ref postoje);
             if (Ustawienia.DojazdyWl) SzukajZPracy(k, praca, doPracy, ref postoje);
             if (k.ludzie.Count == 0) return;
             ZPasazerem++;
@@ -141,6 +141,31 @@ namespace Razem
                 if (d < najblizej) { najblizej = d; jezdnia = m; jest = true; }
             }
             return jest;
+        }
+
+        // Z Real Time ludzie pracują na zmiany: rodzic jadący na drugą zmianę (ok. 16:00) zabierał dziecko do szkoły po lekcjach.
+        // Dlatego z tym modem dzieci wsiadają tylko rano (w Real Time szkoła zaczyna się między 4:00 a 10:00, zwykle o 8:00). W samej grze nie ma godzin lekcji.
+        static bool realTime;
+#if TEST
+        internal static bool RT => realTime; internal static int Odrzucone;
+#endif
+        internal static void SprawdzRealTime()
+        {
+            realTime = false;
+            foreach (var m in ColossalFramework.Plugins.PluginManager.instance.GetPluginsInfo())
+            {
+                if (!m.isEnabled) continue;
+                foreach (var a in m.GetAssemblies()) if (a.GetName().Name == "RealTime") realTime = true;
+            }
+        }
+        static bool PoraDoSzkoly()
+        {
+            if (!realTime) return true;
+            float g = (float)Gra.SM.m_currentGameTime.TimeOfDay.TotalHours;   // ten sam zegar co Real Time; m_currentDayTimeHour stoi na 12, gdy noc jest wyłączona
+#if TEST
+            if (g < 4f || g >= 10f) Odrzucone++;
+#endif
+            return g >= 4f && g < 10f;
         }
 
         static void SzukajDzieci(Kurs k, ref Citizen c, bool doPracy, ref int postoje)

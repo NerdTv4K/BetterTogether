@@ -10,7 +10,7 @@ namespace Razem
     public sealed class Mod : IUserMod
     {
         internal const string Nazwa = "Better Together";       // nazwa zatwierdzona przez użytkownika 16.12
-        internal const string Wersja = "1.0.1";
+        internal const string Wersja = "1.0.2";
         public string Name => Nazwa + " " + Wersja;
         public string Description => T("Rodziny wychodzą razem, rodzice odwożą dzieci do szkoły, a ludzie z jednej pracy jeżdżą jednym autem.",
                                        "Families go out together, parents take their kids to school and co-workers share a car.");

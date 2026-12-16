@@ -19,6 +19,7 @@ namespace Razem
         {
             widziane = new uint[Gra.CM.m_instances.m_buffer.Length];
             WyczyscWszystko();
+            Przejazdy.SprawdzRealTime();
             czas = klatek = najdluzej = 0;
             zepsuty = !Gra.Przygotuj();
             if (zepsuty) { Debug.LogError("[Razem] brak CitizenAI.StartPathFind – mod nieaktywny"); return; }
@@ -161,9 +162,16 @@ namespace Razem
         }
 
         float odLogu;
+#if TEST
+        int bylaGodzina = -1;
+#endif
         public override void OnUpdate(float realTimeDelta, float simulationTimeDelta)
         {
             Statystyki.Klatka();
+#if TEST
+            int godz = Gra.SM.m_currentGameTime.Hour;
+            if (gotowy && godz != bylaGodzina) { bylaGodzina = godz; Debug.Log("[Razem] test: godzina " + godz + ", autem do szkoły " + Przejazdy.DzieciDoSzkoly + ", ze szkoły/razem dzieci " + Przejazdy.Dzieci + ", kierowców po godzinie szkoły " + Przejazdy.Odrzucone + ", RT " + Przejazdy.RT); }
+#endif
             if (!gotowy || (odLogu += realTimeDelta) < 60f) return;
             odLogu = 0f;
             Debug.Log("[Razem] " + Raport());

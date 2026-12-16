@@ -11,7 +11,7 @@ namespace Razem
         private static string Zapisana { get { try { return File.Exists(Plik) ? File.ReadAllText(Plik).Trim() : null; } catch { return null; } } }
 
         // Lista zmian bieżącej wersji – podmieniać przy każdym wydaniu.
-        private static string Zmiany => Mod.T("• Grupy naprawdę idą teraz blisko siebie. Wcześniej każdy szedł własnym tempem, więc rodziny i turyści często szli 3–5 m od siebie. Teraz wszyscy trzymają jedno tempo i idą parami, około 1 m od siebie.", "• Groups now really walk close together. Before, each person walked at their own pace, so families and tourists were often 3–5 m apart. Now everyone keeps the same pace and walks in pairs, about 1 m apart.");
+        private static string Zmiany => Mod.T("• Z modem Real Time: dzieci nie jadą już z rodzicem do szkoły po południu. Rodzic jadący na drugą zmianę (ok. 16:00) zabierał dziecko do szkoły po lekcjach, bo mod nie patrzył na godzinę. Teraz z Real Time dzieci wsiadają tylko rano, między 4:00 a 10:00. Bez Real Time nic się nie zmienia.", "• With the Real Time mod: children no longer ride to school with a parent in the afternoon. A parent driving to a late shift (around 4 PM) took the child to school after classes, because the mod did not check the time. With Real Time, children now only get in between 4 and 10 AM. Nothing changes without Real Time.");
 
         internal static void PokazWMenu()
         {
