@@ -1,6 +1,6 @@
 # Better Together (Cities: Skylines)
 
-Source code of **Better Together**, a Cities: Skylines mod by NerdTV4K.
+Source code of **[Better Together](https://steamcommunity.com/sharedfiles/filedetails/?id=3857219661)**, a Cities: Skylines mod by NerdTV4K.
 
 > The code is published so you can see exactly what the mod does. See [LICENSE](LICENSE) – reading, building for yourself and reporting bugs is welcome; re-uploading the mod or reusing the code requires permission.
 
