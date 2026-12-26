@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Razem
+namespace BetterTogether
 {
     // Grupa idzie blisko siebie: jedno tempo i pary obok siebie. Gra prowadzi każdego osobno (własna szybkość i losowe miejsce na
     // chodniku), więc zaraz po kroku postaci poprawiamy jej prędkość i punkt, do którego idzie. Nowa klatka ruchu nie jest

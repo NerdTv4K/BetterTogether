@@ -3,7 +3,7 @@ using System.Diagnostics;
 using ICities;
 using Debug = UnityEngine.Debug;
 
-namespace Razem
+namespace BetterTogether
 {
     // Przegląd postaci po trochu: każda raz na 16 klatek. Wyłapuje ludzi, którzy właśnie wychodzą albo wsiedli do auta.
     public sealed class Przeglad : ThreadingExtensionBase
@@ -19,21 +19,21 @@ namespace Razem
         {
             widziane = new uint[Gra.CM.m_instances.m_buffer.Length];
             WyczyscWszystko();
-            Przejazdy.SprawdzRealTime();
+            ZgodnoscRT.Sprawdz();
             czas = klatek = najdluzej = 0;
             zepsuty = !Gra.Przygotuj();
-            if (zepsuty) { Debug.LogError("[Razem] brak CitizenAI.StartPathFind – mod nieaktywny"); return; }
+            if (zepsuty) { Debug.LogError("[Better Together] brak CitizenAI.StartPathFind – mod nieaktywny"); return; }
             Statystyki.Start();
             Gra.SM.AddAction(() =>
             {
                 try { Przejazdy.PoWczytaniu(); gotowy = true; }
-                catch (Exception e) { zepsuty = true; Debug.LogError("[Razem] " + e); }
+                catch (Exception e) { zepsuty = true; Debug.LogError("[Better Together] " + e); }
             });
         }
 
         internal static void Koniec() { gotowy = false; Statystyki.Koniec(); WyczyscWszystko(); }
 
-        static void WyczyscWszystko() { Rodziny.Wyczysc(); Przejazdy.Wyczysc(); Dzieci.Wyczysc(); Zakupy.Wyczysc(); Turysci.Wyczysc(); }
+        static void WyczyscWszystko() { Rodziny.Wyczysc(); Przejazdy.Wyczysc(); Dzieci.Wyczysc(); Zakupy.Wyczysc(); Turysci.Wyczysc(); Ruch.Wyczysc(); ModApi.Clear(); ChildTourists.Clear(); }
 
         public override void OnAfterSimulationFrame()
         {
@@ -43,10 +43,10 @@ namespace Razem
             {
                 uint klatka = Gra.SM.m_currentFrameIndex;
                 Przejazdy.Krok(klatka); Etap(0);
-                Rodziny.Krok(klatka); Rodziny.Szyk(klatka); Etap(1);
+                ChildTourists.Step(klatka); Rodziny.Krok(klatka); Rodziny.Szyk(klatka); Ruch.Krok(klatka); Etap(1);
                 Postacie(klatka); Etap(2);
             }
-            catch (Exception e) { zepsuty = true; Debug.LogError("[Razem] błąd, mod wyłączony do końca gry: " + e); }
+            catch (Exception e) { zepsuty = true; ModApi.Clear(); Debug.LogError("[Better Together] błąd, mod wyłączony do końca gry: " + e); }
             zegar.Stop();
             czas += zegar.ElapsedTicks; klatek++;
             if (zegar.ElapsedTicks > najdluzej) najdluzej = zegar.ElapsedTicks;
@@ -97,6 +97,8 @@ namespace Razem
                 if (o == 0 || p.m_targetBuilding == 0) continue;
                 ref Citizen c = ref ob[o];
                 bool turysta = (c.m_flags & (Citizen.Flags.Tourist | Citizen.Flags.MovingIn | Citizen.Flags.Evacuating)) == Citizen.Flags.Tourist;
+                // Before the tourist option below: a child must not drive whether or not tourists go in groups.
+                if ((c.m_flags & Citizen.Flags.Tourist) != 0 && ChildTourists.IsChildTourist(ref c)) ChildTourists.Check((ushort)i, ref p, ref c);
                 if (turysta) { if (!Ustawienia.TurysciWl || c.m_vehicle != 0) { w[i] = 1u; continue; } }
                 else if (c.m_homeBuilding == 0 || (c.m_flags & (Citizen.Flags.Tourist | Citizen.Flags.DummyTraffic | Citizen.Flags.MovingIn | Citizen.Flags.Evacuating)) != 0) { w[i] = 1u; continue; }   // 1 = nic dla nas, zajrzymy znów za jakiś czas
                 uint auto = c.m_vehicle;
@@ -155,7 +157,8 @@ namespace Razem
             return "rodziny: wyjść " + Rodziny.Wyjsc + ", powrotów " + Rodziny.Powrotow + ", pieszo pod szkołę " + Rodziny.Szkol + ", dołączyło osób " + Rodziny.Osob
                  + ", z tego do auta " + Rodziny.Autem + ", spóźnieni " + Rodziny.Spoznieni + ", teraz " + Rodziny.Aktywne
                  + " | dzieci: zostały w domu " + Dzieci.Zatrzymane + ", zawrócone " + Dzieci.Zawrocone + ", dorosłych po dziecko " + Dzieci.Wyslani + ", odebrane pieszo " + Dzieci.OdebranePieszo
-                 + " | zakupy po pracy " + Zakupy.PoPracy + ", bez sklepu " + Zakupy.BezSklepu + " | turyści: wycieczek " + Turysci.Wycieczek + ", dołączyło " + Turysci.Osob
+                 + " | ruch: gimnastyk " + Ruch.Gimnastyk + ", spacerów " + Ruch.Spacerow + ", dołączyło " + Ruch.Osob + ", bez parku " + Ruch.BezParku + ", teraz " + Rodziny.RuchTeraz + " (+" + Ruch.Planow + " czeka na trasę)"
+                 + " | zakupy po pracy " + Zakupy.PoPracy + ", bez sklepu " + Zakupy.BezSklepu + " | turyści: wycieczek " + Turysci.Wycieczek + ", dołączyło " + Turysci.Osob + ", children given a walking route " + ChildTourists.Rerouted + ", no walking route " + ChildTourists.NoWalkingRoute
                  + " | dojazdy: kierowców " + Przejazdy.Kierowcow + ", z pasażerem " + Przejazdy.ZPasazerem + ", z pracy " + Przejazdy.Wspolpracownikow
                  + ", dzieci " + Przejazdy.Dzieci + ", odebrani " + Przejazdy.Odebrani + ", wysadzeni " + Przejazdy.Wysadzeni + ", nie zabrani " + Przejazdy.Przepadlo
                  + ", teraz " + Przejazdy.Aktywne + " | " + us.ToString("0") + " µs/klatkę, najdłużej " + (najdluzej * 1e3 / Stopwatch.Frequency).ToString("0.0") + " ms";
@@ -170,11 +173,11 @@ namespace Razem
             Statystyki.Klatka();
 #if TEST
             int godz = Gra.SM.m_currentGameTime.Hour;
-            if (gotowy && godz != bylaGodzina) { bylaGodzina = godz; Debug.Log("[Razem] test: godzina " + godz + ", autem do szkoły " + Przejazdy.DzieciDoSzkoly + ", ze szkoły/razem dzieci " + Przejazdy.Dzieci + ", kierowców po godzinie szkoły " + Przejazdy.Odrzucone + ", RT " + Przejazdy.RT); }
+            if (gotowy && godz != bylaGodzina) { bylaGodzina = godz; Debug.Log("[Better Together] test: godzina " + godz + ", autem do szkoły " + Przejazdy.DzieciDoSzkoly + ", ze szkoły/razem dzieci " + Przejazdy.Dzieci + ", RT " + ZgodnoscRT.Jest + ", zajętych " + ZgodnoscRT.Zajetych + ", inna zmiana " + ZgodnoscRT.InnaZmiana + ", ta sama zmiana " + ZgodnoscRT.Zgodnych + ", poza szkołą " + ZgodnoscRT.PozaSzkola); }
 #endif
             if (!gotowy || (odLogu += realTimeDelta) < 60f) return;
             odLogu = 0f;
-            Debug.Log("[Razem] " + Raport());
+            Debug.Log("[Better Together] " + Raport());
         }
     }
 }

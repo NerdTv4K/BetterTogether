@@ -2,11 +2,11 @@
   <PropertyGroup>
     <TargetFramework>net35</TargetFramework>
     <AssemblyName>Razem</AssemblyName>
-    <RootNamespace>Razem</RootNamespace>
+    <RootNamespace>BetterTogether</RootNamespace>
     <LangVersion>9.0</LangVersion>
     <Nullable>disable</Nullable>
     <Deterministic>true</Deterministic>
-    <Version>1.0.2</Version>
+    <Version>1.0.5</Version>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <ModFolder>$(MSBuildThisFileDirectory)..\wydanie</ModFolder>
     <DefineConstants Condition="'$(Test)' == '1'">$(DefineConstants);TEST</DefineConstants>
@@ -27,6 +27,7 @@
   </Target>
   <ItemGroup>
     <Compile Include="..\shared\WspolnePowitanie.cs" Link="WspolnePowitanie.cs" />
+    <Compile Include="..\shared\LegacyFiles.cs" Link="LegacyFiles.cs" />
     <Compile Include="..\shared\WspolneOpcje.cs" Link="WspolneOpcje.cs" />
   </ItemGroup>
 </Project>

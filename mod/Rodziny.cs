@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Razem
+namespace BetterTogether
 {
     // Wspólne wyjścia: gdy ktoś wychodzi z domu do sklepu, parku itp., domownicy idą z nim po TEJ SAMEJ trasie
     // (gra liczy ją raz; trasy mają licznik użytkowników). Tak samo wracają. Rodzic odprowadza dziecko do szkoły.
     internal static partial class Rodziny
     {
-        enum Rodzaj { Wyjscie, Powrot, DoSzkoly, PoDziecko, Turysci }
+        // Kolejność = Logika.Gr* (podgląd grup w oknie statystyk).
+        enum Rodzaj { Wyjscie, Powrot, DoSzkoly, PoDziecko, Turysci, Gimnastyka, Spacer }
 
         sealed class Grupa
         {
@@ -23,13 +24,13 @@ namespace Razem
 #endif
         }
 
-        static readonly List<Grupa> grupy = new List<Grupa>();
+        static readonly List<Grupa> grupy = new List<Grupa>(81);
         // Wszyscy, którzy teraz idą razem (też prowadzący): nie zaczynają w trakcie drogi nowej grupy.
         static readonly HashSet<uint> wGrupie = new HashSet<uint>();
         internal static bool WGrupie(uint o) => wGrupie.Contains(o);
         internal static int Wyjsc, Powrotow, Szkol, Osob, Domownikow, Autem, Spoznieni;
         internal static int Aktywne => grupy.Count;
-        internal static void Wyczysc() { grupy.Clear(); wGrupie.Clear(); Wyjsc = Powrotow = Szkol = Osob = Domownikow = Autem = Spoznieni = 0; }
+        internal static void Wyczysc() { grupy.Clear(); wGrupie.Clear(); RuchTeraz = 0; Wyjsc = Powrotow = Szkol = Osob = Domownikow = Autem = Spoznieni = 0; }
 
         const float BliskoDomu = 60f;
 
@@ -49,6 +50,8 @@ namespace Razem
                 Dzieci.Zakoncz(lider);
             }
             else if (!zDomu) { }
+            else if (Ruch.Wez(lider, cel, out var pora, out var towarzysze))
+                zDoroslym = ZbierzRuch(lider, ref p, cel, pora, towarzysze, tu);
             else if (cel == c.m_workBuilding)
             {
                 if (Ustawienia.SzkolaWl && male && Gra.Usluga(cel) == ItemClass.Service.Education)
@@ -94,7 +97,7 @@ namespace Razem
                 }
                 else
                 {
-                    if (k.m_instance != 0) continue;
+                    if (k.m_instance != 0 || !ZgodnoscRT.MozeWyjsc(o)) continue;
                     skad = c.m_homeBuilding;
                     if (rodzaj == Rodzaj.DoSzkoly)
                     {
@@ -119,6 +122,7 @@ namespace Razem
                                 if (Gra.Dorosly(ref k)) dorosly = true;
                 if (g == null) g = new Grupa { prowadzacy = lider, cel = cel, rodzaj = rodzaj, od = Gra.SM.m_currentFrameIndex };
                 g.osoby.Add(o); wGrupie.Add(o);
+                if (Logika.Accompanies((int)rodzaj, male, Gra.Dorosly(ref k))) ModApi.Add(o, lider);
                 if (zeSzkoly) { Dzieci.Odebrane(o); g.zeSzkoly++; }
                 else if (rodzaj != Rodzaj.DoSzkoly) Domownikow++;
                 Osob++;
@@ -227,14 +231,15 @@ namespace Razem
             {
                 var g = grupy[i];
                 if (((g.prowadzacy ^ klatka) & 15) != 0 || (KrokGrupy(g) && klatka - g.od < 60000u)) { i++; continue; }
-                foreach (uint o in g.osoby) wGrupie.Remove(o);
+                foreach (uint o in g.osoby) { wGrupie.Remove(o); ModApi.Remove(o); }
                 if (g.rodzaj != Rodzaj.PoDziecko) wGrupie.Remove(g.prowadzacy);
+                if (g.rodzaj == Rodzaj.Gimnastyka || g.rodzaj == Rodzaj.Spacer) RuchTeraz--;
                 grupy[i] = grupy[grupy.Count - 1];
                 grupy.RemoveAt(grupy.Count - 1);
             }
         }
 
-        static void Odejdz(Grupa g, int i) { wGrupie.Remove(g.osoby[i]); g.osoby.RemoveAt(i); }
+        static void Odejdz(Grupa g, int i) { wGrupie.Remove(g.osoby[i]); ModApi.Remove(g.osoby[i]); g.osoby.RemoveAt(i); }
 
         static bool KrokGrupy(Grupa g)
         {
@@ -264,7 +269,11 @@ namespace Razem
                 if (stoi && Gra.OdlKw(tu, Gra.VM.m_vehicles.m_buffer[auto].GetLastFramePosition()) < 40f * 40f && Gra.Wsiadaj(o, auto)) { Autem++; continue; }
                 // Auto odjechało bez niego: dalej pieszo albo komunikacją, nie drugim autem.
                 Spoznieni++;
-                if (g.rodzaj == Rodzaj.Turysci) { Gra.ZwolnijTrase(ref p); p.Info.m_citizenAI.SetTarget(id, ref p, g.cel); }   // turysta może wziąć własne auto, np. żeby wyjechać
+                if (g.rodzaj == Rodzaj.Turysci)
+                {
+                    Gra.ZwolnijTrase(ref p); p.Info.m_citizenAI.SetTarget(id, ref p, g.cel);    // turysta może wziąć własne auto, np. żeby wyjechać
+                    if (ChildTourists.IsChildTourist(ref k)) ChildTourists.Check(id, ref p, ref k);   // but not a child
+                }
                 else Gra.TrasaPieszo(id, ref p);
                 Odejdz(g, i);
             }
@@ -331,7 +340,7 @@ namespace Razem
                 uint o = cm.m_units.m_buffer[dom].GetCitizen(i);
                 if (o == 0 || o == lider) continue;
                 ref Citizen k = ref cm.m_citizens.m_buffer[o];
-                if (k.m_instance != 0 || !Gra.Wolny(ref k, Citizen.Location.Home) || !Przejazdy.AutoPod(c.m_homeBuilding, auto)
+                if (k.m_instance != 0 || !Gra.Wolny(ref k, Citizen.Location.Home) || !ZgodnoscRT.MozeWyjsc(o) || !Przejazdy.AutoPod(c.m_homeBuilding, auto)
                     || Gra.SM.m_randomizer.Int32(100u) >= Ustawienia.SzansaRodziny) continue;
                 k.SetVisitplace(o, cel, 0u);
                 if (k.m_visitBuilding != cel) continue;
@@ -355,12 +364,45 @@ namespace Razem
                     case Rodzaj.DoSzkoly: doSzkoly++; break;
                     case Rodzaj.PoDziecko: poDziecko++; break;
                     case Rodzaj.Turysci: wycieczki++; turysci += n; break;
+                    case Rodzaj.Gimnastyka: case Rodzaj.Spacer: break;   // PoliczRuch
                     default:
                         int d = Mathf.Min(g.zeSzkoly, n);
                         zDzieckiem += d; domownicy += n - d;
                         if (d < n) powroty++;
                         break;
                 }
+            }
+        }
+
+        internal static void PoliczRuch(out int gimnastyka, out int spacery)
+        {
+            gimnastyka = spacery = 0;
+            foreach (var g in grupy) if (g.rodzaj == Rodzaj.Gimnastyka) gimnastyka++; else if (g.rodzaj == Rodzaj.Spacer) spacery++;
+        }
+
+        // Podgląd do okna statystyk („Pokaż grupę”): kto idzie z kim. Wątek symulacji, raz na sekundę przy otwartym oknie.
+        internal static void Widok(List<WidokGrupy> l, int maks, GroupFilter filter, long followed)
+        {
+            foreach (var g in grupy)
+            {
+                int n = g.osoby.Count;
+                if (n == 0) continue;
+                bool fetchesKid = g.rodzaj == Rodzaj.Powrot && g.zeSzkoly > 0;
+                uint first = g.rodzaj == Rodzaj.PoDziecko ? g.osoby[0] : g.prowadzacy;
+                if (!Logika.KeepInView(Logika.Matches(filter, (int)g.rodzaj, false, fetchesKid), Logika.Klucz((int)g.rodzaj, first), followed, l.Count, maks)) continue;
+                WidokGrupy w;
+                if (g.rodzaj == Rodzaj.PoDziecko)
+                    // Prowadzącym jest tu dziecko czekające w szkole; kamera jedzie za dorosłym.
+                    w = new WidokGrupy { osoby = new[] { g.osoby[0], g.prowadzacy }, role = new[] { WidokGrupy.Prowadzi, WidokGrupy.WSzkole } };
+                else
+                {
+                    w = new WidokGrupy { osoby = new uint[n + 1], role = new byte[n + 1] };
+                    w.osoby[0] = g.prowadzacy; w.role[0] = WidokGrupy.Prowadzi;
+                    for (int i = 0; i < n; i++) { w.osoby[i + 1] = g.osoby[i]; w.role[i + 1] = WidokGrupy.Idzie; }
+                }
+                w.rodzaj = (int)g.rodzaj;
+                w.fetchesKid = fetchesKid;
+                l.Add(w);
             }
         }
 

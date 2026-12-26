@@ -1,0 +1,53 @@
+# Shared bug report form for the NerdTV Cities: Skylines mods (master copy: _ModWspolne\github\ISSUE_TEMPLATE).
+# The in-game "Report on GitHub" button fills the fields by their id (version, details, log) – keep the ids.
+name: Bug report
+description: Something in the mod does not work as it should.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! The quickest way is the **Report on GitHub** button in the mod's options (Options → mod name → Found a bug?). It fills in the version, settings and log for you.
+        Prefer chat? Join our Discord: https://discord.gg/WgwxpsVKrb
+  - type: input
+    id: version
+    attributes:
+      label: Mod and game version
+      description: The mod's options page shows the version next to its name. The game version is in the bottom-right corner of the main menu.
+      placeholder: "e.g. 1.2.0, game 1.17.1-f4"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect and what happened instead?
+      placeholder: "1. Loaded my city\n2. Opened ...\n3. Expected ..., but ..."
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Settings and enabled mods
+      description: Filled in by the in-game button. Otherwise list the mods you think are related.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Lines of this mod from `output_log.txt` (in `Cities_Skylines\Cities_Data\`). The in-game button fills this in and hides your user name.
+        If you attach the whole file, drag it into the box below instead.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or save (optional)
+      description: Drag images or a zipped save here.
+    validations:
+      required: false

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Razem
+namespace BetterTogether
 {
     // Wspólna jazda. Kierowca jedzie SWOJĄ trasą (nic nie liczymy od nowa), a zabieramy i wysadzamy tylko ludzi, których
     // dom, praca albo szkoła stoi przy tej trasie. Zasada jak w taksówce (TaxiAI): pasażer czeka przy krawężniku,
@@ -15,6 +15,7 @@ namespace Razem
             internal uint osoba;
             internal ushort skad, dokad;
             internal bool doKonca;            // wysiada razem z kierowcą
+            internal bool toSchool, fromSchool;   // a kid on a school run by car
             internal Vector3 punkt, jezdnia;  // krawężnik i miejsce na pasie, gdzie auto staje (po niego albo żeby go wysadzić)
             internal float najblizej = float.MaxValue;
             internal Stan stan;
@@ -32,7 +33,7 @@ namespace Razem
 
         struct Odc { internal int nr; internal uint pas; }
 
-        static readonly List<Kurs> kursy = new List<Kurs>();
+        static readonly List<Kurs> kursy = new List<Kurs>(71);
         // Kto dojechał do pracy cudzym autem: przy powrocie gra wyczarowałaby mu własne.
         static readonly HashSet<uint> bezAuta = new HashSet<uint>();
         // Odcinek trasy kierowcy → kolejność i pas. Jeden bufor, bo wszystko dzieje się na wątku symulacji.
@@ -66,7 +67,7 @@ namespace Razem
             if (!ZbierzTrase(ref Gra.VM.m_vehicles.m_buffer[auto])) return;
             var k = new Kurs { kierowca = kierowca, auto = auto, cel = cel, od = Gra.SM.m_currentFrameIndex };
             int postoje = 0;
-            if (Ustawienia.SzkolaWl && (!doPracy || PoraDoSzkoly())) SzukajDzieci(k, ref c, doPracy, ref postoje);
+            if (Ustawienia.SzkolaWl) SzukajDzieci(k, ref c, doPracy, ref postoje);
             if (Ustawienia.DojazdyWl) SzukajZPracy(k, praca, doPracy, ref postoje);
             if (k.ludzie.Count == 0) return;
             ZPasazerem++;
@@ -143,31 +144,6 @@ namespace Razem
             return jest;
         }
 
-        // Z Real Time ludzie pracują na zmiany: rodzic jadący na drugą zmianę (ok. 16:00) zabierał dziecko do szkoły po lekcjach.
-        // Dlatego z tym modem dzieci wsiadają tylko rano (w Real Time szkoła zaczyna się między 4:00 a 10:00, zwykle o 8:00). W samej grze nie ma godzin lekcji.
-        static bool realTime;
-#if TEST
-        internal static bool RT => realTime; internal static int Odrzucone;
-#endif
-        internal static void SprawdzRealTime()
-        {
-            realTime = false;
-            foreach (var m in ColossalFramework.Plugins.PluginManager.instance.GetPluginsInfo())
-            {
-                if (!m.isEnabled) continue;
-                foreach (var a in m.GetAssemblies()) if (a.GetName().Name == "RealTime") realTime = true;
-            }
-        }
-        static bool PoraDoSzkoly()
-        {
-            if (!realTime) return true;
-            float g = (float)Gra.SM.m_currentGameTime.TimeOfDay.TotalHours;   // ten sam zegar co Real Time; m_currentDayTimeHour stoi na 12, gdy noc jest wyłączona
-#if TEST
-            if (g < 4f || g >= 10f) Odrzucone++;
-#endif
-            return g >= 4f && g < 10f;
-        }
-
         static void SzukajDzieci(Kurs k, ref Citizen c, bool doPracy, ref int postoje)
         {
             var cm = Gra.CM;
@@ -182,7 +158,7 @@ namespace Razem
                 if (wiek != Citizen.AgeGroup.Child && wiek != Citizen.AgeGroup.Teen) continue;
                 ushort szkola = d.m_workBuilding;
                 if (szkola == 0 || d.m_instance != 0 || Gra.Usluga(szkola) != ItemClass.Service.Education) continue;
-                if (!Gra.Wolny(ref d, doPracy ? Citizen.Location.Home : Citizen.Location.Work) || Zajety(o)) continue;
+                if (!Gra.Wolny(ref d, doPracy ? Citizen.Location.Home : Citizen.Location.Work) || Zajety(o) || !ZgodnoscRT.PoraSzkoly(o, doPracy)) continue;
                 // Rano wystarczy w pobliżu szkoły. Po szkole dziecko czeka pod jej drzwiami, więc musi stać przy trasie.
                 Vector3 kraw, jezdnia;
                 if (doPracy ? !BliskoTrasy(szkola, out kraw, out jezdnia) : !PrzyTrasie(szkola, out kraw, out jezdnia)) continue;
@@ -192,9 +168,9 @@ namespace Razem
                 if (doPracy)
                 {
                     if (!WsiadzPodBudynkiem(o, d.m_homeBuilding, szkola, k.auto)) continue;
-                    p.skad = d.m_homeBuilding; p.dokad = szkola; p.stan = Stan.Jedzie; DzieciDoSzkoly++; Zabral(k);
+                    p.skad = d.m_homeBuilding; p.dokad = szkola; p.toSchool = true; p.stan = Stan.Jedzie; DzieciDoSzkoly++; Zabral(k);
                 }
-                else { p.skad = szkola; p.dokad = d.m_homeBuilding; p.doKonca = true; }
+                else { p.skad = szkola; p.dokad = d.m_homeBuilding; p.fromSchool = true; p.doKonca = true; }
                 if (!ten) postoje++;
                 k.ludzie.Add(p);
                 Dzieci++;
@@ -204,6 +180,28 @@ namespace Razem
         static void Zabral(Kurs k) { if (!k.zabral) { k.zabral = true; Zabrali++; } }
 
         // Ilu jedzie i czeka w tej chwili, do okna statystyk.
+        // Podgląd do okna statystyk („Pokaż grupę”): kierowca i pasażerowie. Daleko = jeszcze w domu/pracy, czeka na sygnał.
+        internal static void Widok(List<WidokGrupy> l, int maks, GroupFilter filter, long followed)
+        {
+            foreach (var k in kursy)
+            {
+                int n = k.ludzie.Count;
+                if (n == 0) continue;
+                bool takesKid = false, fetchesKid = false;
+                foreach (var p in k.ludzie) { takesKid |= p.toSchool; fetchesKid |= p.fromSchool; }
+                if (!Logika.KeepInView(Logika.Matches(filter, Logika.GrDojazd, takesKid, fetchesKid), Logika.Klucz(Logika.GrDojazd, k.kierowca), followed, l.Count, maks)) continue;
+                var w = new WidokGrupy { rodzaj = Logika.GrDojazd, osoby = new uint[n + 1], role = new byte[n + 1], takesKid = takesKid, fetchesKid = fetchesKid };
+                w.osoby[0] = k.kierowca; w.role[0] = WidokGrupy.Kierowca;
+                for (int i = 0; i < n; i++)
+                {
+                    var p = k.ludzie[i];
+                    w.osoby[i + 1] = p.osoba;
+                    w.role[i + 1] = p.stan == Stan.Wsiada ? WidokGrupy.Wsiada : p.stan == Stan.Jedzie || p.stan == Stan.Staje ? WidokGrupy.WAucie : WidokGrupy.Czeka;
+                }
+                l.Add(w);
+            }
+        }
+
         internal static void Policz(out int kierowcy, out int doPracy, out int zPracy, out int czekaja, out int doSzkoly, out int zeSzkoly)
         {
             kierowcy = doPracy = zPracy = czekaja = doSzkoly = zeSzkoly = 0;
@@ -278,6 +276,7 @@ namespace Razem
                         if (d.m_instance != 0 || d.m_workBuilding != budynek || (d.m_flags & Citizen.Flags.Student) != 0) continue;
                         if (!Gra.Wolny(ref d, doPracy ? Citizen.Location.Home : Citizen.Location.Work)) continue;
                         if (!doPracy && d.m_parkedVehicle != 0) continue;              // własne auto stoi pod pracą – wróci nim
+                        if (!ZgodnoscRT.TaSamaZmiana(k.kierowca, o, doPracy)) continue;
                         if (!Gra.JezdziAutem(o, ref d) || !Gra.Zgoda(o, Ustawienia.SzansaDojazdu)) continue;
                         if (!PrzyTrasie(d.m_homeBuilding, out var kraw, out var jezdnia) || Zajety(o)) continue;
                         bool ten = TenSamPostoj(k, jezdnia);

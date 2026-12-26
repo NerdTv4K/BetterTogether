@@ -16,13 +16,17 @@ namespace NerdTVWspolne
 {
     internal sealed class StronaOpcji
     {
-        private static readonly Color32 Tlo = new Color32(31, 42, 34, 255);           // #1f2a22
-        private static readonly Color32 Ramka = new Color32(59, 109, 17, 255);        // #3b6d11
-        private static readonly Color32 Jasny = new Color32(234, 243, 222, 255);      // #eaf3de
-        private static readonly Color32 Pasek = new Color32(51, 64, 47, 255);         // #33402f
-        private static readonly Color32 Wypelnienie = new Color32(151, 196, 89, 255); // #97c459
-        private static readonly Color32 OpisKolor = new Color32(185, 200, 185, 255);
-        private static readonly Color32 Najechany = new Color32(200, 230, 160, 255);
+        // Style A colours (City Giant docs/STYL_GRAFICZNY.md), 22.12.2026.
+        private static readonly Color32 Tlo = new Color32(11, 20, 24, 255);             // #0b1418 inset
+        private static readonly Color32 Ramka = new Color32(38, 61, 70, 255);           // #263d46 tile
+        private static readonly Color32 Obwodka = new Color32(70, 100, 111, 255);       // #46646f stroke
+        private static readonly Color32 Jasny = new Color32(239, 245, 253, 255);        // #eff5fd text
+        private static readonly Color32 Pasek = new Color32(34, 46, 62, 255);           // #222e3e
+        private static readonly Color32 Wypelnienie = new Color32(244, 183, 64, 255);   // #f4b740 accent
+        private static readonly Color32 NaAkcencie = new Color32(35, 25, 8, 255);       // #231908 text on accent
+        private static readonly Color32 OpisKolor = new Color32(181, 198, 220, 255);    // #b5c6dc
+        private static readonly Color32 Najechany = new Color32(255, 221, 140, 255);    // #ffdd8c
+        private static readonly Color32 NajechaneTlo = new Color32(42, 68, 78, 255);    // #2a444e
 
         private const string Bialy = "GenericPanelWhite";
         private const float Wciecie = 26f;      // wcięcie napisu checkboxa i opisów
@@ -78,7 +82,7 @@ namespace NerdTVWspolne
             l.relativePosition = new Vector3(Wciecie, (h - l.height) / 2f);
 
             // Kwadrat na środku wysokości napisu (czcionka ma pusty margines pod literami → 1 px wyżej).
-            var ramka = Panel(wiersz, Ramka);
+            var ramka = Panel(wiersz, Obwodka);
             ramka.size = new Vector2(Pole, Pole);
             ramka.relativePosition = new Vector3(0f, Mathf.Round((h - Pole) / 2f) - 1f);
             var pole = Panel(ramka, Tlo);
@@ -174,7 +178,7 @@ namespace NerdTVWspolne
             l.autoSize = false; l.wordWrap = true; l.autoHeight = true;
             l.width = szer - 10f;
             l.textScale = .85f;
-            l.textColor = wyrozniony ? new Color32(192, 221, 151, 255) : Jasny;
+            l.textColor = wyrozniony ? Najechany : Jasny;
             l.isInteractive = false;
             l.text = tekst;
             l.relativePosition = new Vector3(0f, y);
@@ -196,7 +200,7 @@ namespace NerdTVWspolne
                 try { klik(); }
                 catch (Exception ex) { Debug.Log("[NerdTV] opcje – przycisk: " + ex.Message); }
             };
-            p.eventMouseEnter += (c, e) => p.color = Wypelnienie;
+            p.eventMouseEnter += (c, e) => p.color = NajechaneTlo;
             p.eventMouseLeave += (c, e) => p.color = Ramka;
             y += p.height + OdstepWiersza;
         }
@@ -218,8 +222,8 @@ namespace NerdTVWspolne
             {
                 for (int k = 0; k < kafle.Length; k++)
                 {
-                    kafle[k].color = k == akt ? Ramka : Pasek;
-                    napisy[k].textColor = k == akt ? Jasny : OpisKolor;
+                    kafle[k].color = k == akt ? Wypelnienie : Pasek;
+                    napisy[k].textColor = k == akt ? NaAkcencie : OpisKolor;
                 }
             };
             float x = 0f, wysWiersza = 0f;
@@ -265,8 +269,8 @@ namespace NerdTVWspolne
             f.relativePosition = new Vector3(0f, y);
             f.normalBgSprite = "TextFieldPanel"; f.hoveredBgSprite = "TextFieldPanelHovered"; f.focusedBgSprite = "TextFieldPanel";
             f.selectionSprite = "EmptySprite";
-            f.color = new Color32(60, 78, 58, 255);
-            f.textColor = Jasny; f.selectionBackgroundColor = Ramka;
+            f.color = Ramka;
+            f.textColor = Jasny; f.selectionBackgroundColor = Obwodka;
             f.textScale = .95f;
             f.padding = new RectOffset(8, 8, 7, 5);
             f.horizontalAlignment = UIHorizontalAlignment.Left;

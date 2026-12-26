@@ -4,7 +4,7 @@ using ColossalFramework;
 using ColossalFramework.Math;
 using UnityEngine;
 
-namespace Razem
+namespace BetterTogether
 {
     // Drobne operacje na mieszkańcach wspólne dla rodzin i przejazdów. Wszystko na wątku symulacji, między klatkami gry.
     // Mod celowo NIE łata żadnej metody gry (bez Harmony): nie wchodzi w drogę TM:PE, Real Time ani Simulation Boost.
@@ -112,16 +112,29 @@ namespace Razem
 
         // Dalej pieszo albo komunikacją, bez wyciągania własnego auta „z powietrza”. Gdy trasy nie ma, postać znika
         // tak jak w grze po nieudanej trasie (CitizenAI.InvalidPath) – inaczej szłaby na przełaj.
-        internal static bool TrasaPieszo(ushort id, ref CitizenInstance p)
+        internal static bool TrasaPieszo(ushort id, ref CitizenInstance p) => TrasaPieszo(id, ref p, true);
+
+        // komunikacja = false: tylko pieszo (ruch codzienny do pobliskiego parku).
+        internal static bool TrasaPieszo(ushort id, ref CitizenInstance p, bool komunikacja)
         {
             if (p.m_targetBuilding == 0 || (p.m_flags & CitizenInstance.Flags.TargetIsNode) != 0) return false;
             ZwolnijTrase(ref p);
             p.m_flags &= ~(CitizenInstance.Flags.WaitingTaxi | CitizenInstance.Flags.WaitingTransport | CitizenInstance.Flags.EnteringVehicle
                          | CitizenInstance.Flags.TryingSpawnVehicle | CitizenInstance.Flags.BoredOfWaiting);
             p.m_waitCounter = 0;
-            if (trasa(p.Info.m_citizenAI, id, ref p, p.GetLastFramePosition(), PunktBudynku(p.m_targetBuilding), null, true, false)) return true;
+            if (trasa(p.Info.m_citizenAI, id, ref p, p.GetLastFramePosition(), PunktBudynku(p.m_targetBuilding), null, komunikacja, false)) return true;
             p.Unspawn(id);
             return false;
+        }
+
+        // A route without a car to the current target, computed next to the one the citizen has: nothing about the citizen
+        // changes, the caller owns the returned path (0 = no route could even be requested).
+        internal static uint WalkingRouteAside(ushort id, ref CitizenInstance p)
+        {
+            var copy = p;
+            copy.m_path = 0u;      // the game releases the path it replaces; the copy has none
+            if (!trasa(p.Info.m_citizenAI, id, ref copy, p.GetLastFramePosition(), PunktBudynku(p.m_targetBuilding), null, true, false)) return 0u;
+            return copy.m_path;
         }
 
         // Wysiada z auta na podany punkt i idzie dalej.

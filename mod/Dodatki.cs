@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Razem
+namespace BetterTogether
 {
     // Małe dzieci nie chodzą same po mieście, a ktoś dorosły z domu idzie po nie do szkoły.
     internal static class Dzieci
@@ -90,7 +90,7 @@ namespace Razem
                 uint a = cm.m_units.m_buffer[dom].GetCitizen(i);
                 if (a == 0 || a == o) continue;
                 ref Citizen k = ref cm.m_citizens.m_buffer[a];
-                if (k.m_instance != 0 || k.m_homeBuilding != c.m_homeBuilding || !Gra.Dorosly(ref k) || !Gra.Wolny(ref k, Citizen.Location.Home)) continue;
+                if (k.m_instance != 0 || k.m_homeBuilding != c.m_homeBuilding || !Gra.Dorosly(ref k) || !Gra.Wolny(ref k, Citizen.Location.Home) || !ZgodnoscRT.MozeWyjsc(a)) continue;
                 if (!Gra.NowaPostac(a, k.m_homeBuilding, szkola, out ushort id)) return;
                 if (!Gra.TrasaPieszo(id, ref cm.m_instances.m_buffer[id])) return;
                 odbiory[o] = new Odbior { dorosly = a, od = klatka };
@@ -227,6 +227,8 @@ namespace Razem
             if (wyjazd) grupa.Remove(lider);
             else if (ma && chetni.Count == 0) grupa.Remove(lider);   // został sam – przy następnym wyjściu może dołączyć do innych
             if (chetni.Count == 0 || !Rodziny.WspolnaTrasa(ref p, cel)) return;
+            bool car = ChildTourists.HasCarLane(p.m_path, p.m_pathPositionIndex);
+            if (!Logika.MayShareRoute(Citizen.GetAgeGroup(c.Age) == Citizen.AgeGroup.Child, car)) return;   // the child leader gets a walking route first
             if (!ma) nr = lider;
 
             int n = 0;
@@ -234,6 +236,7 @@ namespace Razem
             {
                 uint o = chetni[i];
                 ref Citizen k = ref cm.m_citizens.m_buffer[o];
+                if (!Logika.MayShareRoute(Citizen.GetAgeGroup(k.Age) == Citizen.AgeGroup.Child, car)) continue;
                 if (!wyjazd)
                 {
                     k.SetVisitplace(o, cel, 0u);

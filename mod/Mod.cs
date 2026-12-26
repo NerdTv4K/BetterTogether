@@ -4,13 +4,13 @@ using ColossalFramework.Globalization;
 using ICities;
 using UnityEngine;
 
-namespace Razem
+namespace BetterTogether
 {
     // Wspólne wyjścia rodzin, odwożenie dzieci i wspólne dojazdy do pracy. Projekt i uzasadnienie: ..\NOTATKI.md.
     public sealed class Mod : IUserMod
     {
         internal const string Nazwa = "Better Together";       // nazwa zatwierdzona przez użytkownika 16.12
-        internal const string Wersja = "1.0.2";
+        internal const string Wersja = "1.0.5";
         public string Name => Nazwa + " " + Wersja;
         public string Description => T("Rodziny wychodzą razem, rodzice odwożą dzieci do szkoły, a ludzie z jednej pracy jeżdżą jednym autem.",
                                        "Families go out together, parents take their kids to school and co-workers share a car.");
@@ -38,7 +38,7 @@ namespace Razem
 #if TEST
             Test.Utworz();
 #endif
-            try { Powitanie.PokazWMenu(); } catch (Exception e) { Debug.LogError("[Razem] powitanie: " + e); }
+            try { Powitanie.PokazWMenu(); } catch (Exception e) { Debug.LogError("[Better Together] powitanie: " + e); }
         }
 
         public void OnDisabled() { try { Powitanie.Usun(); } catch { } }
@@ -46,8 +46,8 @@ namespace Razem
         public void OnSettingsUI(UIHelperBase helper)
         {
             try { OpcjeNerdTV(helper); return; }
-            catch (Exception e) { Debug.LogError("[Razem] opcje NerdTV – zwykłe opcje gry: " + e); }
-            try { OpcjeGry(helper); } catch (Exception e) { Debug.LogError("[Razem] opcje: " + e); }
+            catch (Exception e) { Debug.LogError("[Better Together] opcje NerdTV – zwykłe opcje gry: " + e); }
+            try { OpcjeGry(helper); } catch (Exception e) { Debug.LogError("[Better Together] opcje: " + e); }
         }
 
         static string NRodziny => T("Rodziny wychodzą razem", "Families go out together");
@@ -64,6 +64,8 @@ namespace Razem
         static void ZZakupy(bool v) { Ustawienia.ZakupyWl = v; Ustawienia.Zakupy.value = v; }
         static void ZDojazdy(bool v) { Ustawienia.DojazdyWl = v; Ustawienia.Dojazdy.value = v; }
         static void ZSasiednie(bool v) { Ustawienia.SasiednieWl = v; Ustawienia.Sasiednie.value = v; }
+        static void ZRuch(bool v) { Ustawienia.RuchWl = v; Ustawienia.Ruch.value = v; }
+        static string NRuch => T("Poranna gimnastyka i wieczorne spacery", "Morning exercise and evening walks");
 
         static string NOkno => T("Pokaż okienko statystyk (Alt+B)", "Show the statistics window (Alt+B)");
 
@@ -98,10 +100,16 @@ namespace Razem
             s.Opis(T("Grupki od 2 do 4 osób chodzą razem i razem wyjeżdżają z miasta.", "Groups of 2 to 4 walk around together and leave the city together."));
             s.Suwak(T("Szansa, że turysta dołączy do grupy", "Chance that a tourist joins a group"), 10f, 100f, 10f, Ustawienia.SzansaTurystow, Procent,
                     v => { int i = Mathf.RoundToInt(v); Ustawienia.SzansaTurystow = i; Ustawienia.PTurysci.value = i; });
+            s.Grupa(T("Ruch codzienny", "Daily exercise"));
+            s.Checkbox(NRuch, Ustawienia.RuchWl, ZRuch);
+            s.Opis(T("Rano część dorosłych idzie na gimnastykę do pobliskiego parku, wieczorem na spacer – w parach albo małych grupkach. Pora według zegara gry; z Real Time pierwszeństwo ma jego plan dnia.",
+                     "In the morning some adults go to a nearby park to exercise, in the evening for a walk – in pairs or small groups. Times follow the game clock; with Real Time its daily schedule comes first."));
             s.Grupa(T("Statystyki", "Statistics"));
             s.Przycisk(NOkno, Statystyki.Pokaz);
             s.Opis(T("Ile osób wychodzi i jeździ razem, ile dzieci odprowadzono i odebrano ze szkoły. Okienko otwiera się w mieście.",
                      "How many people go out and ride together, how many kids are taken to school and picked up. The window opens in your city."));
+            s.Opis(T("Przycisk „Pokaż grupę” w okienku przenosi kamerę do ludzi, którzy idą albo jadą razem, i podąża za nimi.",
+                     "The “Show group” button in the window takes the camera to people walking or riding together and follows them."));
             s.Zakoncz();
         }
 
@@ -117,32 +125,34 @@ namespace Razem
             g.AddCheckbox(NSasiednie, Ustawienia.SasiednieWl, ZSasiednie);
             g.AddCheckbox(NZakupy, Ustawienia.ZakupyWl, ZZakupy);
             g.AddCheckbox(NTurysci, Ustawienia.TurysciWl, ZTurysci);
+            g.AddCheckbox(NRuch, Ustawienia.RuchWl, ZRuch);
             g.AddButton(NOkno, Statystyki.Pokaz);
         }
     }
 
     internal static class Ustawienia
     {
-        const string Plik = "NerdTVRazem";
-        internal static SavedBool Rodziny, Szkola, Dojazdy, Sasiednie, Dzieci, Zakupy, Turysci;
+        const string Plik = "NerdTVBetterTogether", OldFile = "NerdTVRazem";
+        internal static SavedBool Rodziny, Szkola, Dojazdy, Sasiednie, Dzieci, Zakupy, Turysci, Ruch;
         internal static SavedFloat OknoX, OknoY;
         internal static SavedInt PRodziny, PDojazdy, PTurysci;        // szanse w procentach
         // Kopie czytane na wątku symulacji.
-        internal static volatile bool RodzinyWl = true, SzkolaWl = true, DojazdyWl = true, SasiednieWl = true, DzieciWl = true, ZakupyWl = true, TurysciWl = true;
+        internal static volatile bool RodzinyWl = true, SzkolaWl = true, DojazdyWl = true, SasiednieWl = true, DzieciWl = true, ZakupyWl = true, TurysciWl = true, RuchWl = true;
         internal static volatile int SzansaRodziny = 60, SzansaDojazdu = 60, SzansaTurystow = 60;
 
         internal static void Przygotuj()
         {
             if (Rodziny != null) return;
-            try { if (GameSettings.FindSettingsFileByName(Plik) == null) GameSettings.AddSettingsFile(new SettingsFile { fileName = Plik }); }
-            catch (Exception e) { Debug.LogError("[Razem] plik ustawień: " + e); }
+            try { NerdTVWspolne.LegacyFiles.MigrateSettingsFile(Plik, OldFile); if (GameSettings.FindSettingsFileByName(Plik) == null) GameSettings.AddSettingsFile(new SettingsFile { fileName = Plik }); }
+            catch (Exception e) { Debug.LogError("[Better Together] plik ustawień: " + e); }
             Rodziny = new SavedBool("rodziny", Plik, true, true); Szkola = new SavedBool("szkola", Plik, true, true);
             Dojazdy = new SavedBool("dojazdy", Plik, true, true); Sasiednie = new SavedBool("sasiednie", Plik, true, true);
             Dzieci = new SavedBool("dzieci", Plik, true, true); Zakupy = new SavedBool("zakupy", Plik, true, true); Turysci = new SavedBool("turysci", Plik, true, true);
+            Ruch = new SavedBool("ruch", Plik, true, true);
             PRodziny = new SavedInt("szansaRodziny", Plik, 60, true); PDojazdy = new SavedInt("szansaDojazdu", Plik, 60, true); PTurysci = new SavedInt("szansaTurystow", Plik, 60, true);
             SzansaRodziny = Mathf.Clamp(PRodziny.value, 10, 100); SzansaDojazdu = Mathf.Clamp(PDojazdy.value, 10, 100); SzansaTurystow = Mathf.Clamp(PTurysci.value, 10, 100);
             OknoX = new SavedFloat("oknoX", Plik, 40f, true); OknoY = new SavedFloat("oknoY", Plik, 110f, true);
-            DzieciWl = Dzieci.value; ZakupyWl = Zakupy.value; TurysciWl = Turysci.value;
+            DzieciWl = Dzieci.value; ZakupyWl = Zakupy.value; TurysciWl = Turysci.value; RuchWl = Ruch.value;
             RodzinyWl = Rodziny.value; SzkolaWl = Szkola.value; DojazdyWl = Dojazdy.value; SasiednieWl = Sasiednie.value;
         }
     }
@@ -153,7 +163,7 @@ namespace Razem
         {
             if (mode != LoadMode.LoadGame && mode != LoadMode.NewGame && mode != LoadMode.NewGameFromScenario && mode != LoadMode.LoadScenario) return;
             Przeglad.PoWczytaniu();
-            Debug.Log("[Razem] " + Mod.Nazwa + " " + Mod.Wersja + " aktywny, miejsc na postacie " + Gra.CM.m_instances.m_size);
+            Debug.Log("[Better Together] " + Mod.Nazwa + " " + Mod.Wersja + " aktywny, miejsc na postacie " + Gra.CM.m_instances.m_size);
         }
         public override void OnLevelUnloading() => Przeglad.Koniec();
     }

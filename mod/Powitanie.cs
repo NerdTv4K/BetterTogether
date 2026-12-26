@@ -2,16 +2,16 @@ using System.IO;
 using ColossalFramework.IO;
 using NerdTVWspolne;
 
-namespace Razem
+namespace BetterTogether
 {
     // Wpis tego moda we WSPÓLNYM oknie modów NerdTV (_ModWspolne\WspolnePowitanie.cs).
     internal static class Powitanie
     {
-        private static string Plik => Path.Combine(DataLocation.localApplicationData, "Razem_powitanie.txt");
+        private static string Plik => NerdTVWspolne.LegacyFiles.MigrateInData("NerdTVBetterTogether_welcome.txt", "Razem_powitanie.txt");
         private static string Zapisana { get { try { return File.Exists(Plik) ? File.ReadAllText(Plik).Trim() : null; } catch { return null; } } }
 
         // Lista zmian bieżącej wersji – podmieniać przy każdym wydaniu.
-        private static string Zmiany => Mod.T("• Z modem Real Time: dzieci nie jadą już z rodzicem do szkoły po południu. Rodzic jadący na drugą zmianę (ok. 16:00) zabierał dziecko do szkoły po lekcjach, bo mod nie patrzył na godzinę. Teraz z Real Time dzieci wsiadają tylko rano, między 4:00 a 10:00. Bez Real Time nic się nie zmienia.", "• With the Real Time mod: children no longer ride to school with a parent in the afternoon. A parent driving to a late shift (around 4 PM) took the child to school after classes, because the mod did not check the time. With Real Time, children now only get in between 4 and 10 AM. Nothing changes without Real Time.");
+        private static string Zmiany => Mod.T("• Dla innych modów: mogą teraz sprawdzić, czy dorosły tylko towarzyszy dziecku w drodze (np. na plac zabaw).\n• Dzieci turystów nie wsiadają już za kierownicę na trasach po mieście: idą pieszo lub jadą komunikacją (wjazd autostradą i miejsca bez dojścia pieszo bez zmian).", "• For other mods: they can now ask whether an adult is only going along with a child (for example to the playground).\n• Tourist children no longer drive on trips around the city: they walk or use public transport (highway connections and places you can't walk to are unchanged).");
 
         internal static void PokazWMenu()
         {

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Razem
+namespace BetterTogether
 {
     // Tłumaczenia na pozostałe języki gry (poza PL i EN, które są w kodzie przy Mod.T).
     // Klucz = tekst angielski z Mod.T; brak wpisu → zostaje angielski.
@@ -36,6 +36,14 @@ namespace Razem
             D(d, "New", "Neu", "Nuevo", "Nouveau", "신규", "Novo", "Новый", "新");
             D(d, "Remind me later", "Später erinnern", "Recordármelo más tarde", "Me le rappeler plus tard", "나중에 알림", "Lembrar depois", "Напомнить позже", "稍后提醒");
             D(d, "Don't show again", "Nicht mehr anzeigen", "No volver a mostrar", "Ne plus afficher", "다시 보지 않기", "Não mostrar novamente", "Больше не показывать", "不再显示");
+            D(d, "• For other mods: they can now ask whether an adult is only going along with a child (for example to the playground).\n• Tourist children no longer drive on trips around the city: they walk or use public transport (highway connections and places you can't walk to are unchanged).",
+                "• Für andere Mods: Sie können jetzt abfragen, ob ein Erwachsener nur ein Kind begleitet (zum Beispiel zum Spielplatz).\n• Touristenkinder fahren in der Stadt nicht mehr selbst Auto: Sie gehen zu Fuß oder nehmen Bus und Bahn (Autobahnanschlüsse und zu Fuß unerreichbare Orte bleiben unverändert).",
+                "• Para otros mods: ahora pueden consultar si un adulto solo acompaña a un niño (por ejemplo al parque infantil).\n• Los niños turistas ya no conducen en sus trayectos por la ciudad: van a pie o en transporte público (los accesos por autopista y los sitios sin camino a pie no cambian).",
+                "• Pour les autres mods : ils peuvent maintenant demander si un adulte ne fait qu’accompagner un enfant (par exemple à l’aire de jeux).\n• Les enfants touristes ne conduisent plus en ville : ils marchent ou prennent les transports en commun (les accès autoroutiers et les lieux inaccessibles à pied ne changent pas).",
+                "• 다른 모드용: 어른이 아이를 따라가기만 하는지(예: 놀이터) 이제 확인할 수 있습니다.\n• 관광객 어린이는 이제 도시 안에서 운전하지 않고 걷거나 대중교통을 이용합니다(고속도로 연결과 걸어갈 수 없는 곳은 그대로입니다).",
+                "• Para outros mods: agora eles podem consultar se um adulto está apenas acompanhando uma criança (por exemplo, ao parquinho).\n• Crianças turistas não dirigem mais pela cidade: vão a pé ou de transporte público (acessos por rodovia e lugares sem caminho a pé continuam iguais).",
+                "• Для других модов: теперь они могут узнать, что взрослый лишь сопровождает ребёнка (например, на детскую площадку).\n• Дети туристов больше не водят машину по городу: они идут пешком или едут на общественном транспорте (въезды по шоссе и места без пешего пути без изменений).",
+                "• 面向其他模组：现在可以查询某位成年人是否只是在陪孩子（例如去游乐场）。\n• 游客中的儿童在城内不再自己开车：改为步行或乘坐公共交通（高速公路出入口和无法步行到达的地点保持不变）。");
             D(d, "• With the Real Time mod: children no longer ride to school with a parent in the afternoon. A parent driving to a late shift (around 4 PM) took the child to school after classes, because the mod did not check the time. With Real Time, children now only get in between 4 and 10 AM. Nothing changes without Real Time.", "• Mit der Mod Real Time: Kinder fahren nachmittags nicht mehr mit einem Elternteil zur Schule. Wer zur Spätschicht fuhr (gegen 16 Uhr), nahm das Kind nach Schulschluss mit, weil die Mod die Uhrzeit nicht prüfte. Mit Real Time steigen Kinder jetzt nur noch zwischen 4 und 10 Uhr ein. Ohne Real Time ändert sich nichts.", "• Con el mod Real Time: los niños ya no van al colegio con sus padres por la tarde. Quien iba al turno de tarde (hacia las 16:00) llevaba al niño después de clase, porque el mod no miraba la hora. Con Real Time, los niños ahora solo suben entre las 4:00 y las 10:00. Sin Real Time no cambia nada.", "• Avec le mod Real Time : les enfants ne vont plus à l’école avec un parent l’après-midi. Un parent qui partait travailler vers 16 h emmenait l’enfant après les cours, car le mod ne regardait pas l’heure. Avec Real Time, les enfants ne montent plus qu’entre 4 h et 10 h. Sans Real Time, rien ne change.", "• Real Time 모드 사용 시: 아이들이 더 이상 오후에 부모와 함께 등교하지 않습니다. 오후 근무(약 16시)를 하러 가는 부모가 수업이 끝난 뒤 아이를 학교에 데려갔는데, 모드가 시간을 확인하지 않았기 때문입니다. 이제 Real Time에서는 4시~10시에만 아이가 탑니다. Real Time이 없으면 달라지는 것이 없습니다.", "• Com o mod Real Time: as crianças não vão mais à escola com um dos pais à tarde. Quem ia para o turno da tarde (por volta das 16h) levava a criança depois das aulas, porque o mod não verificava a hora. Com Real Time, as crianças agora só entram no carro entre 4h e 10h. Sem Real Time nada muda.", "• С модом Real Time: дети больше не едут в школу с родителем днём. Родитель, ехавший на вечернюю смену (около 16:00), вёз ребёнка в школу после уроков, потому что мод не смотрел на время. Теперь с Real Time дети садятся в машину только с 4:00 до 10:00. Без Real Time ничего не меняется.", "• 使用 Real Time 模组时：孩子不再在下午随家长去学校。上晚班（约 16 点）的家长会在放学后送孩子去学校，因为模组没有检查时间。现在使用 Real Time 时，孩子只在 4 点到 10 点之间上车。没有 Real Time 则没有变化。");
             D(d, "• Groups now really walk close together. Before, each person walked at their own pace, so families and tourists were often 3–5 m apart. Now everyone keeps the same pace and walks in pairs, about 1 m apart.",
                 "• Gruppen gehen jetzt wirklich nah beieinander. Vorher ging jeder in seinem eigenen Tempo, deshalb waren Familien und Touristen oft 3–5 m voneinander entfernt. Jetzt halten alle dasselbe Tempo und gehen paarweise, etwa 1 m voneinander entfernt.",
@@ -163,6 +171,63 @@ namespace Razem
             D(d, "Show the statistics window (Alt+B)", "Statistikfenster anzeigen (Alt+B)", "Mostrar la ventana de estadísticas (Alt+B)", "Afficher la fenêtre de statistiques (Alt+B)", "통계 창 표시 (Alt+B)", "Mostrar a janela de estatísticas (Alt+B)", "Показать окно статистики (Alt+B)", "显示统计窗口 (Alt+B)");
             D(d, "How many people go out and ride together, how many kids are taken to school and picked up. The window opens in your city.", "Wie viele Leute zusammen unterwegs sind und wie viele Kinder zur Schule gebracht und abgeholt werden. Das Fenster öffnet sich in der Stadt.", "Cuántas personas salen y viajan juntas y a cuántos niños se lleva al colegio y se recoge. La ventana se abre en la ciudad.", "Combien de personnes sortent et roulent ensemble, combien d'enfants sont emmenés à l'école et ramenés. La fenêtre s'ouvre dans la ville.", "함께 외출하고 차를 타는 사람 수, 학교에 데려다주고 데려온 아이 수를 보여 줍니다. 창은 도시에서 열립니다.", "Quantas pessoas saem e andam de carro juntas, quantas crianças são levadas à escola e buscadas. A janela abre na cidade.", "Сколько людей гуляет и ездит вместе, сколько детей отвели в школу и забрали. Окно открывается в городе.", "显示有多少人一起出门和乘车，多少孩子被送去上学和接回。窗口在城市中打开。");
             D(d, "statistics window: who walks and rides together.", "Statistikfenster: wer zusammen geht und fährt.", "ventana de estadísticas: quién va y viaja junto.", "fenêtre de statistiques : qui marche et roule ensemble.", "통계 창: 누가 함께 걷고 타는지 보여 줍니다.", "janela de estatísticas: quem anda e viaja junto.", "окно статистики: кто ходит и ездит вместе.", "统计窗口：查看谁在结伴出行。");
+            // 18.12: ruch codzienny i „Pokaż grupę”.
+            D(d, "Daily exercise", "Tägliche Bewegung", "Ejercicio diario", "Activité quotidienne", "일상 운동", "Exercício diário", "Ежедневная активность", "日常锻炼");
+            D(d, "Morning exercise and evening walks", "Morgengymnastik und Abendspaziergänge", "Ejercicio por la mañana y paseos por la tarde", "Gymnastique le matin et promenades le soir", "아침 체조와 저녁 산책", "Ginástica de manhã e passeios à noite", "Утренняя зарядка и вечерние прогулки", "晨练和晚间散步");
+            D(d, "In the morning some adults go to a nearby park to exercise, in the evening for a walk – in pairs or small groups. Times follow the game clock; with Real Time its daily schedule comes first.",
+                "Morgens gehen einige Erwachsene zum Sport in einen nahen Park, abends spazieren – zu zweit oder in kleinen Gruppen. Die Zeiten richten sich nach der Spieluhr; mit Real Time hat dessen Tagesplan Vorrang.",
+                "Por la mañana algunos adultos van a un parque cercano a hacer ejercicio y por la tarde a pasear, en parejas o grupos pequeños. Los horarios siguen el reloj del juego; con Real Time manda su horario diario.",
+                "Le matin, certains adultes vont faire de la gymnastique dans un parc proche, le soir ils s'y promènent – à deux ou en petits groupes. Les horaires suivent l'horloge du jeu ; avec Real Time, son emploi du temps passe en premier.",
+                "아침에는 일부 어른이 가까운 공원에서 운동하고, 저녁에는 산책합니다. 둘이서 또는 작은 무리로 갑니다. 시간은 게임 시계를 따르며, Real Time이 있으면 그 일과가 우선입니다.",
+                "De manhã alguns adultos vão a um parque próximo se exercitar e à noite passear, em pares ou pequenos grupos. Os horários seguem o relógio do jogo; com o Real Time, a rotina dele vem primeiro.",
+                "Утром часть взрослых идёт на зарядку в ближайший парк, вечером — на прогулку, парами или небольшими группами. Время по часам игры; с Real Time приоритет у его распорядка дня.",
+                "早上部分成年人去附近的公园锻炼，晚上去散步，两人一起或结成小组。时间按游戏时钟；装有 Real Time 时以其日程为准。");
+            D(d, "The “Show group” button in the window takes the camera to people walking or riding together and follows them.",
+                "Die Schaltfläche „Gruppe zeigen“ im Fenster bringt die Kamera zu Leuten, die zusammen gehen oder fahren, und folgt ihnen.",
+                "El botón «Mostrar grupo» de la ventana lleva la cámara a personas que van o viajan juntas y las sigue.",
+                "Le bouton « Voir le groupe » de la fenêtre amène la caméra vers des personnes qui marchent ou roulent ensemble et les suit.",
+                "창의 „무리 보기“ 버튼을 누르면 카메라가 함께 걷거나 타는 사람들에게 가서 따라갑니다.",
+                "O botão “Mostrar grupo” na janela leva a câmera até pessoas que andam ou viajam juntas e as acompanha.",
+                "Кнопка «Показать группу» в окне переносит камеру к людям, которые идут или едут вместе, и следует за ними.",
+                "窗口中的“查看小组”按钮会把镜头移到一起步行或乘车的人身边并跟随他们。");
+            D(d, "Morning exercise in the park", "Morgengymnastik im Park", "Ejercicio matutino en el parque", "Gymnastique matinale au parc", "공원에서 아침 체조", "Ginástica matinal no parque", "Утренняя зарядка в парке", "公园晨练");
+            D(d, "Evening walks", "Abendspaziergänge", "Paseos por la tarde", "Promenades du soir", "저녁 산책", "Passeios à noite", "Вечерние прогулки", "晚间散步");
+            D(d, "Evening walk", "Abendspaziergang", "Paseo por la tarde", "Promenade du soir", "저녁 산책", "Passeio à noite", "Вечерняя прогулка", "晚间散步");
+            D(d, "Groups on the move", "Gruppen unterwegs", "Grupos en camino", "Groupes en route", "이동 중인 무리", "Grupos a caminho", "Группы в пути", "途中的小组");
+            D(d, "Show group", "Gruppe zeigen", "Mostrar grupo", "Voir le groupe", "무리 보기", "Mostrar grupo", "Показать группу", "查看小组");
+            D(d, "Next group", "Nächste Gruppe", "Siguiente grupo", "Groupe suivant", "다음 무리", "Próximo grupo", "Следующая группа", "下一个小组");
+            D(d, "No group on the move right now. Try again in a moment.", "Gerade ist keine Gruppe unterwegs. Versuche es gleich noch einmal.", "Ahora no hay ningún grupo en camino. Inténtalo en un momento.", "Aucun groupe en route pour l'instant. Réessaie dans un moment.", "지금 이동 중인 무리가 없습니다. 잠시 후 다시 시도하세요.", "Nenhum grupo a caminho agora. Tente de novo daqui a pouco.", "Сейчас нет групп в пути. Попробуйте чуть позже.", "现在没有在途中的小组，请稍后再试。");
+            D(d, "The camera follows a group and shows who is in it.", "Die Kamera folgt einer Gruppe und zeigt, wer dabei ist.", "La cámara sigue a un grupo y muestra quién va en él.", "La caméra suit un groupe et montre qui en fait partie.", "카메라가 무리를 따라가며 누가 함께 있는지 보여 줍니다.", "A câmera acompanha um grupo e mostra quem está nele.", "Камера следует за группой и показывает, кто в ней.", "镜头跟随一个小组并显示成员。");
+            D(d, "people: {0}", "Personen: {0}", "personas: {0}", "personnes : {0}", "인원: {0}", "pessoas: {0}", "человек: {0}", "人数：{0}");
+            D(d, "arrived", "angekommen", "han llegado", "arrivés", "도착함", "chegaram", "на месте", "已到达");
+            D(d, "and {0} more", "und {0} weitere", "y {0} más", "et {0} de plus", "외 {0}명", "e mais {0}", "и ещё {0}", "还有 {0} 人");
+            D(d, "Family out together", "Familie unterwegs", "Familia de paseo", "Famille de sortie", "함께 외출한 가족", "Família saindo junta", "Семья на прогулке", "全家一起出门");
+            D(d, "Going home together", "Gemeinsam nach Hause", "Vuelven juntos a casa", "Rentrent ensemble", "함께 귀가", "Voltando juntos para casa", "Вместе домой", "一起回家");
+            D(d, "Walking a kid to school", "Kind wird zur Schule gebracht", "Llevan a un niño al colegio", "Accompagne un enfant à l'école", "아이를 학교에 데려다줌", "Levando uma criança à escola", "Ведут ребёнка в школу", "送孩子上学");
+            D(d, "Going to pick up a kid from school", "Holt ein Kind von der Schule ab", "Va a recoger a un niño al colegio", "Va chercher un enfant à l'école", "학교로 아이를 데리러 감", "Indo buscar uma criança na escola", "Идёт за ребёнком в школу", "去学校接孩子");
+            D(d, "Tourists sightseeing together", "Touristen besichtigen gemeinsam", "Turistas de visita juntos", "Touristes en visite ensemble", "함께 관광하는 관광객", "Turistas passeando juntos", "Туристы осматривают город вместе", "游客结伴观光");
+            D(d, "Shared ride", "Fahrgemeinschaft", "Viaje compartido", "Covoiturage", "함께 타기", "Carona", "Совместная поездка", "拼车");
+            D(d, "leads", "führt", "guía", "en tête", "앞장섬", "lidera", "ведёт", "带头");
+            D(d, "driver", "Fahrer", "conductor", "conducteur", "운전자", "motorista", "водитель", "司机");
+            D(d, "waiting for the ride", "wartet aufs Auto", "espera el coche", "attend la voiture", "차를 기다림", "esperando a carona", "ждёт машину", "等车");
+            D(d, "getting in", "steigt ein", "subiendo", "monte", "타는 중", "entrando", "садится", "正在上车");
+            D(d, "in the car", "im Auto", "en el coche", "dans la voiture", "차 안", "no carro", "в машине", "在车上");
+            D(d, "waiting at school", "wartet in der Schule", "espera en el colegio", "attend à l'école", "학교에서 기다림", "esperando na escola", "ждёт в школе", "在学校等待");
+            D(d, "tourist", "Tourist", "turista", "touriste", "관광객", "turista", "турист", "游客");
+            D(d, "child", "Kind", "niño", "enfant", "어린이", "criança", "ребёнок", "儿童");
+            D(d, "teenager", "Jugendlicher", "adolescente", "adolescent", "청소년", "adolescente", "подросток", "青少年");
+            D(d, "senior", "Senior", "mayor", "senior", "노인", "idoso", "пенсионер", "老人");
+            D(d, "adult", "Erwachsener", "adulto", "adulte", "어른", "adulto", "взрослый", "成年人");
+            // 1.0.4: group filter in the statistics window.
+            D(d, "All groups", "Alle", "Todos", "Tous", "전체", "Todos", "Все", "全部");
+            D(d, "Families out", "Familien", "Familias", "Familles", "가족 외출", "Famílias", "Семьи", "全家出门");
+            D(d, "Going home", "Heimweg", "A casa", "Retours", "귀가", "Volta p/ casa", "Домой", "回家");
+            D(d, "School drop-off", "Zur Schule", "Al colegio", "Vers l'école", "등교", "Ida à escola", "В школу", "送孩子上学");
+            D(d, "School pickup", "Abholen", "Recogidas", "Sortie d'école", "하교 마중", "Buscar na escola", "Из школы", "接孩子");
+            D(d, "Exercise", "Sport", "Ejercicio", "Gymnastique", "운동", "Exercício", "Зарядка", "锻炼");
+            D(d, "Walks", "Spaziergänge", "Paseos", "Promenades", "산책", "Passeios", "Прогулки", "散步");
+            D(d, "Car sharing", "Mitfahren", "Coche compartido", "Covoiturage", "함께 타기", "Carona", "Общая машина", "拼车");
+            D(d, "No group of this kind right now. Try again in a moment.", "So eine Gruppe ist gerade nicht unterwegs. Versuche es gleich noch einmal.", "Ahora no hay ningún grupo de este tipo. Inténtalo en un momento.", "Aucun groupe de ce type pour l'instant. Réessaie dans un moment.", "지금은 이런 무리가 없습니다. 잠시 후 다시 시도하세요.", "Nenhum grupo desse tipo agora. Tente de novo daqui a pouco.", "Сейчас таких групп нет. Попробуйте чуть позже.", "现在没有这类小组，请稍后再试。");
             return d;
         }
     }
