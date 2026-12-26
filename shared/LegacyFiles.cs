@@ -2,10 +2,10 @@ using System;
 using System.IO;
 using ColossalFramework.IO;
 
-// Shared by NerdTV mods whose settings files were renamed to match their Steam Workshop titles (19.12.2026, see NAZWY.md).
+// Shared by NerdTV mods whose settings files were renamed to match their Steam Workshop titles (19 December 2026).
 // Before a mod opens its settings file under the new name, the old file (if any) is copied to the new name once.
 // The old file is kept, so nothing is lost if the player goes back to an older version.
-namespace NerdTVWspolne
+namespace NerdTVShared
 {
     internal static class LegacyFiles
     {

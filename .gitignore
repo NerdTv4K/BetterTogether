@@ -1,5 +1,5 @@
 bin/
 obj/
-wydanie/
+release/
 *.user
 .vs/

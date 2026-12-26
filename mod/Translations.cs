@@ -3,29 +3,29 @@ using System.Collections.Generic;
 
 namespace BetterTogether
 {
-    // Tłumaczenia na pozostałe języki gry (poza PL i EN, które są w kodzie przy Mod.T).
-    // Klucz = tekst angielski z Mod.T; brak wpisu → zostaje angielski.
-    // Kolejność: de, es, fr, ko, pt (brazylijski), ru, zh (uproszczony) – tak jak lista języków w grze.
-    internal static class Tlumaczenia
+    // Translations into the game's other languages (besides PL and EN, which are in the code at Mod.T).
+    // Key = the English text from Mod.T; missing entry → stays English.
+    // Order: de, es, fr, ko, pt (Brazilian), ru, zh (simplified), like the list of languages in the game.
+    internal static class Translations
     {
-        private static readonly string[] Jezyki = { "de", "es", "fr", "ko", "pt", "ru", "zh" };
-        private static Dictionary<string, string[]> slownik;
+        private static readonly string[] Languages = { "de", "es", "fr", "ko", "pt", "ru", "zh" };
+        private static Dictionary<string, string[]> dictionary;
 
-        internal static string Daj(string en, string jezyk)
+        internal static string Get(string en, string language)
         {
             try
             {
-                int i = Array.IndexOf(Jezyki, jezyk);
+                int i = Array.IndexOf(Languages, language);
                 if (i < 0) return en;
-                if (slownik == null) slownik = Zbuduj();
-                return slownik.TryGetValue(en, out var t) && i < t.Length && !string.IsNullOrEmpty(t[i]) ? t[i] : en;
+                if (dictionary == null) dictionary = Build();
+                return dictionary.TryGetValue(en, out var t) && i < t.Length && !string.IsNullOrEmpty(t[i]) ? t[i] : en;
             }
             catch { return en; }
         }
 
         private static void D(Dictionary<string, string[]> d, string en, params string[] t) => d[en] = t;
 
-        private static Dictionary<string, string[]> Zbuduj()
+        private static Dictionary<string, string[]> Build()
         {
             var d = new Dictionary<string, string[]>();
             D(d, "Welcome to {0}!", "Willkommen bei {0}!", "¡Bienvenido a {0}!", "Bienvenue dans {0} !", "{0}에 오신 것을 환영합니다!", "Bem-vindo ao {0}!", "Добро пожаловать в {0}!", "欢迎使用 {0}！");
@@ -171,7 +171,7 @@ namespace BetterTogether
             D(d, "Show the statistics window (Alt+B)", "Statistikfenster anzeigen (Alt+B)", "Mostrar la ventana de estadísticas (Alt+B)", "Afficher la fenêtre de statistiques (Alt+B)", "통계 창 표시 (Alt+B)", "Mostrar a janela de estatísticas (Alt+B)", "Показать окно статистики (Alt+B)", "显示统计窗口 (Alt+B)");
             D(d, "How many people go out and ride together, how many kids are taken to school and picked up. The window opens in your city.", "Wie viele Leute zusammen unterwegs sind und wie viele Kinder zur Schule gebracht und abgeholt werden. Das Fenster öffnet sich in der Stadt.", "Cuántas personas salen y viajan juntas y a cuántos niños se lleva al colegio y se recoge. La ventana se abre en la ciudad.", "Combien de personnes sortent et roulent ensemble, combien d'enfants sont emmenés à l'école et ramenés. La fenêtre s'ouvre dans la ville.", "함께 외출하고 차를 타는 사람 수, 학교에 데려다주고 데려온 아이 수를 보여 줍니다. 창은 도시에서 열립니다.", "Quantas pessoas saem e andam de carro juntas, quantas crianças são levadas à escola e buscadas. A janela abre na cidade.", "Сколько людей гуляет и ездит вместе, сколько детей отвели в школу и забрали. Окно открывается в городе.", "显示有多少人一起出门和乘车，多少孩子被送去上学和接回。窗口在城市中打开。");
             D(d, "statistics window: who walks and rides together.", "Statistikfenster: wer zusammen geht und fährt.", "ventana de estadísticas: quién va y viaja junto.", "fenêtre de statistiques : qui marche et roule ensemble.", "통계 창: 누가 함께 걷고 타는지 보여 줍니다.", "janela de estatísticas: quem anda e viaja junto.", "окно статистики: кто ходит и ездит вместе.", "统计窗口：查看谁在结伴出行。");
-            // 18.12: ruch codzienny i „Pokaż grupę”.
+            // Daily walks and "Show group".
             D(d, "Daily exercise", "Tägliche Bewegung", "Ejercicio diario", "Activité quotidienne", "일상 운동", "Exercício diário", "Ежедневная активность", "日常锻炼");
             D(d, "Morning exercise and evening walks", "Morgengymnastik und Abendspaziergänge", "Ejercicio por la mañana y paseos por la tarde", "Gymnastique le matin et promenades le soir", "아침 체조와 저녁 산책", "Ginástica de manhã e passeios à noite", "Утренняя зарядка и вечерние прогулки", "晨练和晚间散步");
             D(d, "In the morning some adults go to a nearby park to exercise, in the evening for a walk – in pairs or small groups. Times follow the game clock; with Real Time its daily schedule comes first.",

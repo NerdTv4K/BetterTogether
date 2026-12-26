@@ -8,7 +8,7 @@
     <Deterministic>true</Deterministic>
     <Version>1.0.5</Version>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <ModFolder>$(MSBuildThisFileDirectory)..\wydanie</ModFolder>
+    <ModFolder>$(MSBuildThisFileDirectory)..\release</ModFolder>
     <DefineConstants Condition="'$(Test)' == '1'">$(DefineConstants);TEST</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
@@ -20,14 +20,14 @@
     <Reference Include="ICities"><HintPath>$(GameManaged)\ICities.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine"><HintPath>$(GameManaged)\UnityEngine.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
-  <!-- Tylko do wydanie\ – do Addons kopiujemy ręcznie przy ZAMKNIĘTEJ grze. -->
-  <Target Name="KopiujDoWydania" AfterTargets="Build">
+  <!-- Only copies the DLL to release\; install it by hand while the game is closed. -->
+  <Target Name="CopyToRelease" AfterTargets="Build">
     <MakeDir Directories="$(ModFolder)" />
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModFolder)" />
   </Target>
   <ItemGroup>
-    <Compile Include="..\shared\WspolnePowitanie.cs" Link="WspolnePowitanie.cs" />
+    <Compile Include="..\shared\SharedWelcome.cs" Link="SharedWelcome.cs" />
     <Compile Include="..\shared\LegacyFiles.cs" Link="LegacyFiles.cs" />
-    <Compile Include="..\shared\WspolneOpcje.cs" Link="WspolneOpcje.cs" />
+    <Compile Include="..\shared\SharedOptions.cs" Link="SharedOptions.cs" />
   </ItemGroup>
 </Project>

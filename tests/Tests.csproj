@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Offline tests of the mod's pure logic (no game or Unity needed); run them with "dotnet run" in this folder -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <LangVersion>9.0</LangVersion>
+    <RootNamespace>BetterTogether</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="..\mod\Logic.cs" Link="Logic.cs" />
+    <Compile Include="..\mod\ModApi.cs" Link="ModApi.cs" />
+  </ItemGroup>
+</Project>

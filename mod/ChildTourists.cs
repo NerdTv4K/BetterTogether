@@ -29,7 +29,7 @@ namespace BetterTogether
             ushort target = p.m_targetBuilding;
             const Citizen.Flags passing = Citizen.Flags.MovingIn | Citizen.Flags.DummyTraffic | Citizen.Flags.Evacuating;
             bool node = (p.m_flags & CitizenInstance.Flags.TargetIsNode) != 0;
-            if (!Logika.NeedsWalk(Citizen.GetAgeGroup(c.Age) == Citizen.AgeGroup.Child, (c.m_flags & Citizen.Flags.Tourist) != 0,
+            if (!Logic.NeedsWalk(Citizen.GetAgeGroup(c.Age) == Citizen.AgeGroup.Child, (c.m_flags & Citizen.Flags.Tourist) != 0,
                     (c.m_flags & passing) != 0, c.m_vehicle != 0, target != 0, node, !node && (Outside(target) || Outside(p.m_sourceBuilding)))) return;
             if (p.m_path == 0) return;
             bool known = trips.TryGetValue(id, out var t);
@@ -40,11 +40,11 @@ namespace BetterTogether
                 known = false;
             }
             bool waiting = (p.m_flags & CitizenInstance.Flags.WaitingPath) != 0;
-            if (!Logika.AskForWalk(waiting, known && t.path == p.m_path, known && t.citizen == p.m_citizen && t.target == target,
+            if (!Logic.AskForWalk(waiting, known && t.path == p.m_path, known && t.citizen == p.m_citizen && t.target == target,
                     !waiting && HasCarLane(p.m_path, p.m_pathPositionIndex))) return;
-            uint probe = Gra.WalkingRouteAside(id, ref p);
+            uint probe = Game.WalkingRouteAside(id, ref p);
             if (probe == 0) NoWalkingRoute++; else pending++;
-            trips[id] = new Trip { citizen = p.m_citizen, target = target, path = p.m_path, probe = probe, pending = probe != 0, since = Gra.SM.m_currentFrameIndex };
+            trips[id] = new Trip { citizen = p.m_citizen, target = target, path = p.m_path, probe = probe, pending = probe != 0, since = Game.SM.m_currentFrameIndex };
         }
 
         // Every simulation frame; normally there is nothing or next to nothing to do.
@@ -53,15 +53,15 @@ namespace BetterTogether
             if (pending == 0) return;
             due.Clear();
             foreach (var t in trips) if (t.Value.pending) due.Add(t.Key);
-            var cm = Gra.CM;
+            var cm = Game.CM;
             foreach (ushort id in due)
             {
                 var t = trips[id];
                 ref CitizenInstance p = ref cm.m_instances.m_buffer[id];
-                byte flags = Gra.PM.m_pathUnits.m_buffer[t.probe].m_pathFindFlags;
-                bool same = Gra.Jest(ref p) && p.m_citizen == t.citizen && p.m_targetBuilding == t.target;
-                var step = Logika.Probe((flags & PathUnit.FLAG_READY) != 0, (flags & PathUnit.FLAG_FAILED) != 0, same,
-                    same && (cm.m_citizens.m_buffer[t.citizen].m_vehicle != 0 || (p.m_flags & (CitizenInstance.Flags.EnteringVehicle | CitizenInstance.Flags.WaitingTransport)) != 0), frame - t.since);
+                byte flags = Game.PM.m_pathUnits.m_buffer[t.probe].m_pathFindFlags;
+                bool alone = Game.Exists(ref p) && p.m_citizen == t.citizen && p.m_targetBuilding == t.target;
+                var step = Logic.Probe((flags & PathUnit.FLAG_READY) != 0, (flags & PathUnit.FLAG_FAILED) != 0, alone,
+                    alone && (cm.m_citizens.m_buffer[t.citizen].m_vehicle != 0 || (p.m_flags & (CitizenInstance.Flags.EnteringVehicle | CitizenInstance.Flags.WaitingTransport)) != 0), frame - t.since);
                 if (step == ProbeStep.Wait) continue;
                 if (step == ProbeStep.Drop)
                 {
@@ -70,7 +70,7 @@ namespace BetterTogether
                     continue;
                 }
                 // The probe replaces the car route the same way the game gives a walking person a new route.
-                Gra.ZwolnijTrase(ref p);
+                Game.ReleaseRoute(ref p);
                 p.m_flags &= ~(CitizenInstance.Flags.TryingSpawnVehicle | CitizenInstance.Flags.BoredOfWaiting | CitizenInstance.Flags.WaitingTaxi);
                 p.m_path = t.probe;
                 p.m_flags |= CitizenInstance.Flags.WaitingPath;
@@ -83,19 +83,19 @@ namespace BetterTogether
 
         static void Drop(ushort id, Trip t)
         {
-            Gra.PM.ReleasePath(t.probe);
+            Game.PM.ReleasePath(t.probe);
             t.pending = false; t.probe = 0;
             trips[id] = t;                       // remembered, so the same trip is not asked for again
             pending--;
         }
 
-        static bool Outside(ushort building) => building != 0 && (Gra.BM.m_buildings.m_buffer[building].m_flags & Building.Flags.IncomingOutgoing) != 0;
+        static bool Outside(ushort building) => building != 0 && (Game.BM.m_buildings.m_buffer[building].m_flags & Building.Flags.IncomingOutgoing) != 0;
 
         // Does the rest of this route use a car lane? Sharing such a route makes every walker on it take their own car.
         internal static bool HasCarLane(uint path, byte positionIndex)
         {
-            var units = Gra.PM.m_pathUnits.m_buffer;
-            var segments = Gra.NM.m_segments.m_buffer;
+            var units = Game.PM.m_pathUnits.m_buffer;
+            var segments = Game.NM.m_segments.m_buffer;
             int i = positionIndex == 255 ? 0 : positionIndex >> 1, guard = 0;
             while (path != 0 && guard++ < 2000)
             {
